@@ -6,7 +6,7 @@ const Navbar = () => {
 
   return (
     <nav className="border-b border-zinc-800 bg-zinc-950">
-      <div className="mx-auto flex items-center justify-between px-20 py-4">
+      <div className="mx-auto flex items-center justify-between px-10 py-4">
         <Link to="/" className="text-2xl font-bold text-blue-600">
           Taskify
         </Link>
