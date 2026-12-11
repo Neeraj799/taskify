@@ -5,8 +5,9 @@ import AddTodo from "./pages/AddTodo";
 import { ToastContainer } from "react-toastify";
 import EditTodo from "./pages/EditTodo";
 import Navbar from "./components/Navbar";
+import NotFound from "./pages/NotFound";
 
-function App() {
+const App = () => {
   return (
     <div className="min-h-screen bg-black text-white">
       <Navbar />
@@ -16,13 +17,13 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/add" element={<AddTodo />} />
           <Route path="/edit/:id" element={<EditTodo />} />
-          {/* <Route path="*" element={<Notfound />} /> */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
 
         <ToastContainer autoClose={2000} />
       </main>
     </div>
   );
-}
+};
 
 export default App;
