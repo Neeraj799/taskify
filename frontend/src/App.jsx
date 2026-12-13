@@ -1,26 +1,23 @@
-import "./App.css";
-import { Link, Route, Routes } from "react-router-dom";
+import React from "react";
+import Navbar from "./components/Navbar";
+import { Route, Routes } from "react-router-dom";
 import Home from "./pages/Home";
 import AddTodo from "./pages/AddTodo";
-import { ToastContainer } from "react-toastify";
 import EditTodo from "./pages/EditTodo";
-import Navbar from "./components/Navbar";
 import NotFound from "./pages/NotFound";
 
 const App = () => {
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-black justify-between">
       <Navbar />
 
-      <main className="flex px-4 py-10 justify-center">
+      <main className="flex justify-center py-10">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/add" element={<AddTodo />} />
           <Route path="/edit/:id" element={<EditTodo />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
-
-        <ToastContainer autoClose={2000} />
       </main>
     </div>
   );
