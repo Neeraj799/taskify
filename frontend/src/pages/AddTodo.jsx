@@ -1,10 +1,9 @@
 import React from "react";
+import { useEffect } from "react";
 import { useState } from "react";
+import { createTodo, getAllTodos } from "../api/todoApi";
 import { useNavigate } from "react-router-dom";
-import { createTodo } from "../api/todoApi";
 import { toast } from "react-toastify";
-import { z } from "zod";
-import { todoSchema } from "../validation/todoSchema";
 
 const AddTodo = () => {
   const [title, setTitle] = useState("");
@@ -16,62 +15,71 @@ const AddTodo = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const result = todoSchema.safeParse({ title, description });
-    if (!result.success) {
-      setErrors(z.flattenError(result.error).fieldErrors);
+    const newErrors = {};
+    if (!title.trim()) {
+      newErrors.title = "Title is required";
+    } else if (title.trim().length < 3) {
+      newErrors.title = "Title must be at least 3 characters";
+    }
+
+    if (!description.trim()) {
+      newErrors.description = "Description is required";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
       return;
     }
+
     setErrors({});
 
     try {
-      await createTodo(result.data);
+      await createTodo({
+        title: title.trim(),
+        description: description.trim(),
+      });
+
       toast.success("Todo added successfully");
       navigate("/");
     } catch (error) {
+      console.log(error);
       toast.error(error.response?.data?.message || "Failed to add todo");
     }
   };
 
   return (
-    <div className="space-y-2 w-140">
+    <div className="w-1/2 bg-blue-100 p-10">
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold text-blue-600">Add Todo</h2>
+        <h2 className="text-xl font-semibold text-blue-600">Add todo</h2>
 
-        <label htmlFor="title" className="text-sm text-zinc-300">
-          Title
-        </label>
-        <input
-          id="title"
-          placeholder="Title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          maxLength={100}
-          aria-invalid={!!errors.title}
-          className="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2"
-        />
-        {errors.title && (
-          <p className="text-sm text-red-500">{errors.title[0]}</p>
-        )}
+        <div className="flex flex-col gap-3">
+          <label className="">Title</label>
 
-        <label htmlFor="description" className="text-sm text-zinc-300">
-          Description
-        </label>
-        <textarea
-          id="description"
-          placeholder="Description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          maxLength={500}
-          aria-invalid={!!errors.description}
-          className="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2"
-        ></textarea>
-        {errors.description && (
-          <p className="text-sm text-red-500">{errors.description[0]}</p>
-        )}
+          <input
+            placeholder="Title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="rounded-md border border-blue-400 px-3 py-2"
+          />
+          {errors.title && (
+            <p className="text-sm text-red-600">{errors.title}</p>
+          )}
+        </div>
 
-        <button className="rounded-md bg-blue-600 py-2 hover:bg-blue-700">
-          Add
-        </button>
+        <div className="flex flex-col gap-3">
+          <label className="">Description</label>
+          <textarea
+            placeholder="Description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="rounded-md border border-blue-400 px-3 py-2"
+          ></textarea>
+          {errors.description && (
+            <p className="text-sm text-red-600">{errors.description}</p>
+          )}
+        </div>
+
+        <button className="rounded-md bg-blue-600 py-2">Submit</button>
       </form>
     </div>
   );
